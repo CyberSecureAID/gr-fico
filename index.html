@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Examen 15 — Qué es un gráfico?</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-dark:#07060a;
+  --panel:#0b0b10;
+  --gold:#c9a83a;
+  --muted:#bfc6cf;
+  --success:#16a34a; /* Verde brillante */
+  --danger:#ef4444; /* Rojo suave */
+  --card-radius:12px;
+}
+
+/* Reset & base */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg-dark),#0a0810);color:#e9f2ff;font-family:Inter,system-ui,Arial,-apple-system;}
+a{color:inherit}
+.container{max-width:980px;margin:12px auto;padding:12px}
+
+/* Header minimal */
+.header{
+  display:flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:var(--card-radius);
+  background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06));
+  border:1px solid rgba(255,255,255,0.02);
+}
+.header h1{margin:0;font-family:Merriweather,serif;font-size:18px;color:var(--gold)}
+
+/* Card */
+.card{margin-top:14px;padding:12px;border-radius:var(--card-radius);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06));border:1px solid rgba(255,255,255,0.02)}
+.input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.input-row input[type="text"]{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.02);color:var(--muted)}
+.center{display:flex;justify-content:center;align-items:center}
+
+/* Start button centered (Golden consistency) */
+/* Botones principales, de descarga y cerrar usan este estilo uniforme */
+.start-btn, #downloadCert, #closeCert{ 
+  margin-top:10px;padding:12px 18px;border-radius:999px;border:none;
+  background:linear-gradient(90deg,var(--gold),#ffd86b);
+  color:#0b0a12;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,0.45);
+  transition:all .15s ease-out;
+}
+.start-btn:active, #downloadCert:active, #closeCert:active{
+  transform:scale(0.98); box-shadow:0 2px 7px rgba(0,0,0,0.3);
+}
+
+/* Progress */
+.progress{margin-top:12px;display:flex;align-items:center;gap:10px;color:var(--muted)}
+.bar{flex:1;height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#e6cd6d,#ffd86b);transition:width .4s ease}
+
+/* Quiz area */
+.quiz{margin-top:16px;display:block}
+.question-card{padding:14px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.04));border:1px solid rgba(255,255,255,0.02);box-shadow:0 12px 30px rgba(2,2,8,0.45);margin-bottom:12px}
+.q-head{display:flex;gap:10px;align-items:flex-start}
+.lock{width:44px;height:44px;border-radius:8px;background:rgba(201,168,58,0.08);display:grid;place-items:center;border:1px solid rgba(255,255,255,0.02)}
+.q-num{font-weight:700;color:var(--gold);font-size:13px}
+.q-text{font-size:16px;color:#eaf1ff;line-height:1.5;margin-top:4px}
+
+/* Options (Uniforme y Dorado - Solución a desbalance Verdadero/Falso) */
+.options{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.option{
+  flex:1 1 140px;padding:12px 10px;border-radius:10px;text-align:center;cursor:pointer;font-weight:700;
+  color:var(--gold);
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(201,168,58,0.1); 
+  box-shadow:0 3px 6px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+  transition:all .1s ease;
+}
+.option:hover{
+  border:1px solid var(--gold);
+}
+.option:focus{
+  outline:2px solid rgba(201,168,58,0.4);
+  outline-offset:2px;
+  box-shadow:0 0 12px rgba(201,168,58,0.25);
+}
+.option:active{
+  transform:translateY(1px);
+  box-shadow:0 1px 3px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* Feedback */
+.option.correct{background:linear-gradient(135deg,#10b981,#34d399);color:#051217;border:1px solid #10b981;box-shadow:0 0 16px rgba(16,185,129,0.35)}
+.option.incorrect{background:linear-gradient(135deg,#f87171,#ef4444);color:#1c0711;border:1px solid #f87171;box-shadow:0 0 16px rgba(239,68,68,0.35)}
+
+
+/* Results / Review area */
+.results{margin-top:14px;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.06));border:1px solid rgba(255,255,255,0.02);display:none}
+.score{font-weight:900;font-size:34px;background:linear-gradient(90deg,#4ade80,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.review-list{
+  margin-top:16px; 
+  display:flex;flex-direction:column;gap:14px; 
+  max-height:400px; 
+  overflow:auto;padding-right:8px;
+}
+
+/* Review item (Mejorado y espacioso) */
+.review-item{
+  padding:14px; 
+  border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.03));
+  border:1px solid rgba(255,255,255,0.02);
+}
+.review-top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;
+  flex-wrap: wrap; 
+}
+.review-title{
+  font-weight:700;
+  line-height:1.4; 
+  flex-grow: 1; 
+  padding-right: 10px;
+}
+.review-actions{
+  display:flex;gap:12px;
+  align-items:center;
+  flex-shrink: 0; 
+}
+/* Study button (Ahora uniforme y estético) */
+.study-btn{
+  padding:8px 14px; 
+  border-radius:999px; 
+  border:1px solid var(--gold);
+  background:rgba(201,168,58,0.1);
+  color:var(--gold);
+  font-weight:600;
+  cursor:pointer;
+  font-size: 13px; 
+  white-space: nowrap; 
+  transition: background .15s ease;
+}
+.study-btn:hover {
+  background:rgba(201,168,58,0.25);
+}
+
+/* Mejoras en el área de estudio (explicación) */
+.explanation{
+  margin-top:16px; 
+  color:var(--muted);
+  font-size:15px; 
+  line-height:1.7; 
+  padding:0; 
+  display:none;
+  max-width: 100%; 
+}
+.explanation strong { 
+  font-weight: 700;
+  color: var(--gold);
+}
+
+
+/* Footer actions */
+.footer-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.small-btn{padding:8px 10px;border-radius:8px;border:none;background:rgba(255,255,255,0.03);color:var(--muted);cursor:pointer}
+
+
+/* Certificate Modal (CORRECCIÓN CRÍTICA DE ENCUADRE Y SCROLL) */
+#certificateModal{
+  display:none;
+  position:fixed;
+  inset:0;
+  place-items:center;
+  z-index:9999;
+  background:rgba(0,0,0,0.6);
+  padding: 10px; /* Asegurar espacio alrededor en móviles */
+}
+/* CRITICAL FIX: Add max-height and overflow-y to the inner modal content */
+#certificateModal > div {
+  width:92%;
+  max-width:960px;
+  background:#fff;
+  padding:12px;
+  border-radius:8px;
+  margin:auto;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  max-height: 96vh; /* Limitar altura al 96% del viewport */
+  overflow-y: auto; /* Permitir scroll vertical si excede la altura */
+}
+#certCanvas{
+  width:100%;
+  height:auto;
+  border-radius:6px;
+  display:block;
+}
+
+/* Accessibility: respects reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* Responsive */
+@media (max-width:720px){
+  .container{padding:10px}
+  .q-text{font-size:15px}
+  .option{flex:1 1 48%}
+  .review-list{max-height:260px}
+  .start-btn{width:100%}
+  .review-actions{
+    flex-direction: column; 
+    align-items: flex-end;
+    gap: 6px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container" role="main">
+  <header class="header" role="banner" aria-label="Encabezado">
+    <h1>Examen 15 — Qué es un gráfico?</h1>
+  </header>
+
+  <section class="card" aria-labelledby="user-input-label">
+    <div class="input-row">
+      <div style="flex:1;min-width:0">
+        <label id="user-input-label" style="display:block;color:var(--muted);font-size:13px;margin-bottom:6px">Introduce tu nombre</label>
+        <input id="userName" type="text" placeholder="Ej. María Pérez" maxlength="80" aria-label="Nombre completo">
+      </div>
+    </div>
+    <div class="center">
+      <button id="startButton" class="start-btn" aria-live="polite">COMENZAR</button>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <div style="font-size:13px;color:var(--muted)">Progreso</div>
+      <div class="bar" style="flex:1">
+        <div class="fill" id="progressFill" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+      </div>
+      <div id="progressText" style="min-width:70px;text-align:right;font-weight:700;color:var(--muted)">0 / 20</div>
+    </div>
+  </section>
+
+  <main id="quizArea" class="quiz" aria-live="polite" style="display:none"></main>
+
+  <section id="resultsArea" class="results" aria-live="polite">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:13px;color:var(--muted)">Resultados</div>
+        <div class="score" id="finalScore">0%</div>
+        <div id="statusText" style="font-weight:800;margin-top:6px;color:var(--muted)">-</div>
+      </div>
+      <div style="min-width:160px">
+        <button id="retryBtn" class="small-btn">Volver a intentar</button>
+      </div>
+    </div>
+
+    <div class="review-list" id="reviewList" aria-live="polite"></div>
+
+    <div class="footer-actions">
+      <button id="viewCertBtn" class="start-btn">Ver Certificado</button>
+    </div>
+  </section>
+</div>
+
+<div id="certificateModal" role="dialog" aria-modal="true">
+  <div>
+    <canvas id="certCanvas" width="1200" height="850" style="width:100%;height:auto;border-radius:6px;display:block"></canvas>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button id="closeCert">Cerrar</button>
+      <button id="downloadCert">Descargar PNG</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* --- Questions array: TEMA: Qué es un gráfico? (20 preguntas) --- */
+const questions = [
+  { q: "En un gráfico de precios financieros, el eje vertical (Y) siempre representa el tiempo, y el eje horizontal (X) representa el precio del activo.", a: false,
+    explanation_simple: "En el análisis técnico estándar, el eje horizontal (X) representa el tiempo (la temporalidad elegida, como días, horas o minutos), y el eje vertical (Y) representa el precio del activo.\nEnseñanza: El precio es la variable dependiente que se mueve a lo largo del tiempo." },
+  { q: "Una vela japonesa alcista (bullish) indica que el precio de cierre fue más alto que el precio de apertura dentro del periodo de tiempo seleccionado.", a: true,
+    explanation_simple: "Una vela alcista, generalmente de color verde o blanco, muestra que los compradores dominaron el periodo, empujando el precio de cierre por encima del precio inicial.\nEnseñanza: La vela alcista se 'llena' desde abajo hacia arriba (cierre > apertura)." },
+  { q: "El 'cuerpo' de una vela japonesa representa el rango completo entre el precio máximo (High) y el precio mínimo (Low) alcanzados en el período.", a: false,
+    explanation_simple: "El cuerpo de la vela representa solo el rango entre el precio de Apertura (Open) y el precio de Cierre (Close). Las líneas finas que sobresalen del cuerpo (las mechas o sombras) representan el máximo y el mínimo.\nEnseñanza: El cuerpo muestra dónde se concentró la acción principal, y las mechas muestran los extremos de la batalla." },
+  { q: "Un gráfico de línea es el tipo más detallado para el análisis técnico, ya que muestra el precio de apertura, cierre, máximo y mínimo.", a: false,
+    explanation_simple: "El gráfico de línea es el menos detallado, ya que solo conecta los precios de cierre de cada periodo de tiempo. Los gráficos de velas japonesas o de barras son los que proporcionan la información OHLC (Apertura, Máximo, Mínimo, Cierre) completa.\nEnseñanza: El gráfico de línea se utiliza a menudo para ver la tendencia general sin el ruido de las fluctuaciones internas del periodo." },
+  { q: "Un gráfico en temporalidad de 1 día (1D) muestra que cada vela o barra representa la actividad de negociación que ocurrió durante 24 horas.", a: true,
+    explanation_simple: "La temporalidad (Timeframe) define cuánto tiempo representa cada elemento del gráfico. En un gráfico 1D, cada vela es un día; en un gráfico 1H, cada vela es una hora.\nEnseñanza: La elección de la temporalidad afecta la perspectiva; temporalidades cortas para trading activo y largas para inversión." },
+  { q: "La 'mecha' o 'sombra' superior de una vela japonesa indica el precio más bajo alcanzado durante el período de tiempo.", a: false,
+    explanation_simple: "La mecha superior indica el precio más alto (High) alcanzado. La mecha inferior indica el precio más bajo (Low) alcanzado. El cuerpo queda entre la apertura y el cierre.\nEnseñanza: Las mechas largas muestran un rechazo de precio, es decir, que el precio intentó ir más allá pero fue empujado hacia atrás." },
+  { q: "El volumen de negociación siempre se representa en la parte inferior del gráfico y se relaciona directamente con el movimiento del precio.", a: true,
+    explanation_simple: "El volumen es la cantidad de un activo negociado en un periodo. Se muestra en la parte inferior como barras verticales, ayudando a validar la fuerza de un movimiento de precio. Un movimiento grande con poco volumen es menos creíble.\nEnseñanza: El volumen es la gasolina de la tendencia; el precio es el vehículo." },
+  { q: "En un gráfico con escala logarítmica, la distancia vertical entre $1 y $2 es la misma que entre $10 y $11.", a: false,
+    explanation_simple: "Eso describiría una escala lineal. En una escala logarítmica, la distancia se basa en el cambio porcentual. La distancia entre $1 y $2 (100% de cambio) es la misma que la distancia entre $10 y $20 (100% de cambio).\nEnseñanza: La escala logarítmica es mejor para analizar tendencias a largo plazo en activos que han experimentado grandes movimientos porcentuales." },
+  { q: "Una vela con un cuerpo muy pequeño y mechas largas en ambas direcciones sugiere indecisión y equilibrio entre la fuerza compradora y vendedora.", a: true,
+    explanation_simple: "Este patrón se conoce como 'Doji' o 'Peonza' y ocurre cuando el precio de apertura y cierre son casi idénticos, a pesar de las grandes oscilaciones. Esto refleja que ni compradores ni vendedores pudieron tomar un control decisivo.\nEnseñanza: La indecisión puede preceder a un cambio de tendencia o a una explosión de volatilidad." },
+  { q: "Los gráficos financieros se utilizan principalmente para el Análisis Fundamental, ayudando a evaluar el valor intrínseco de una empresa.", a: false,
+    explanation_simple: "Los gráficos se utilizan para el Análisis Técnico, que estudia los patrones de precios pasados y los indicadores de mercado para predecir movimientos futuros. El Análisis Fundamental se enfoca en métricas económicas y financieras.\nEnseñanza: El gráfico es la herramienta principal del analista técnico; los estados financieros lo son del fundamental." },
+  { q: "Un gráfico de barras (Bar Chart) muestra el precio de cierre con una pequeña marca horizontal a la izquierda de la barra.", a: false,
+    explanation_simple: "En un gráfico de barras, el precio de APERTURA se muestra con una marca horizontal a la izquierda. El precio de CIERRE se muestra con una marca horizontal a la derecha.\nEnseñanza: Aunque menos populares que las velas, los gráficos de barras también contienen la información OHLC completa." },
+  { q: "El 'Timeframe' más corto que se puede usar en un gráfico de precios estándar es la temporalidad diaria (1D).", a: false,
+    explanation_simple: "Los mercados modernos ofrecen temporalidades mucho más cortas, incluyendo velas de minutos (1M, 5M, 15M) y hasta segundos, lo que permite el análisis y trading de muy alta frecuencia.\nEnseñanza: La elección del timeframe debe coincidir con el estilo de trading (scalping, day trading, swing trading, o inversión)." },
+  { q: "El nivel de Soporte es un precio donde se espera que la presión de venta supere a la presión de compra, deteniendo la subida del precio.", a: false,
+    explanation_simple: "Esa es la definición de Resistencia. El Soporte es un nivel de precio donde se espera que la presión de COMPRA supere a la presión de venta, evitando que el precio caiga más.\nEnseñanza: El soporte es el 'suelo' y la resistencia es el 'techo' que el precio lucha por cruzar." },
+  { q: "Una tendencia bajista (Bearish Trend) en el gráfico se caracteriza por una sucesión de mínimos y máximos decrecientes.", a: true,
+    explanation_simple: "Una tendencia bajista se define por precios que caen, formando un patrón de cimas (máximos) y valles (mínimos) que son consistentemente más bajos que los anteriores.\nEnseñanza: Una tendencia es la dirección predominante del precio a lo largo de un período de tiempo." },
+  { q: "Un 'Gap' (hueco) en el gráfico es un área donde no se realizó ninguna operación, lo que generalmente indica baja volatilidad.", a: false,
+    explanation_simple: "Un Gap es un área en el gráfico donde el precio de apertura de un período es significativamente diferente del precio de cierre del período anterior. Los Gaps suelen ocurrir después de noticias importantes o fuera de horarios de negociación, e indican ALTA y repentina volatilidad.\nEnseñanza: Los Gaps a menudo se 'cierran' o se rellenan, ya que el precio tiende a volver a negociar esos niveles." },
+  { q: "En un gráfico de velas, una vela bajista (bearish) de color rojo que cierra muy por debajo de la apertura, pero con poco volumen, sugiere una gran convicción de los vendedores.", a: false,
+    explanation_simple: "Una vela bajista fuerte con POCO volumen sugiere lo contrario: la caída fue causada por la falta de interés comprador y no por una fuerte convicción vendedora. Una gran convicción requiere un alto volumen.\nEnseñanza: La fuerza de un movimiento debe ser siempre validada por un volumen significativo." },
+  { q: "El precio de Apertura (Open) de una vela es siempre el precio más bajo o más alto que se negoció en ese período.", a: false,
+    explanation_simple: "El precio de apertura es simplemente el precio al que comenzó la negociación en el período. El precio más bajo (Low) y el más alto (High) se representan por los extremos de las mechas, no necesariamente coinciden con la apertura.\nEnseñanza: Solo en el caso de un 'Doji' o una vela sin mecha el precio de Apertura podría coincidir con el máximo o el mínimo." },
+  { q: "Un gráfico siempre representa el precio en una sola divisa base, por lo que no puede haber dos ejes de precio diferentes al mismo tiempo.", a: false,
+    explanation_simple: "Es posible, aunque menos común, que un gráfico muestre precios en diferentes escalas (por ejemplo, precios en dólares y un indicador en una escala diferente) o incluso comparar dos activos diferentes en una misma vista (un gráfico comparativo).\nEnseñanza: El eje de precio puede configurarse de varias maneras, incluyendo porcentajes o logaritmos, para diferentes propósitos de análisis." },
+  { q: "La función principal de los gráficos de precios es registrar la historia de las transacciones para que los traders puedan identificar patrones repetibles.", a: true,
+    explanation_simple: "Los gráficos son la representación visual del historial de oferta y demanda en el mercado. El análisis técnico se basa en la premisa de que la historia se repite y que el sentimiento del mercado puede ser identificado a través de patrones visuales.\nEnseñanza: El estudio de patrones (como cabeza y hombros o triángulos) es fundamental para la interpretación gráfica." },
+  { q: "Si el precio de cierre de una vela bajista coincide con el precio mínimo de esa vela (sin mecha inferior), esto sugiere una fuerte debilidad en el sentimiento de los compradores.", a: true,
+    explanation_simple: "Si el precio cierra en su mínimo, significa que los vendedores mantuvieron la presión hasta el último momento, sin que los compradores pudieran hacer retroceder el precio ni un ápice. Esto es un indicio de extrema debilidad y potencial continuación de la tendencia bajista.\nEnseñanza: La forma de la vela es tan importante como su color para entender la dinámica de la oferta y la demanda." }
+];
+
+/* --- State --- */
+let order = [];
+let current = 0;
+let answers = [];
+let userName = '';
+let passed = false;
+/* Generar un ID simple y único para el certificado (ej: 8 caracteres alfanuméricos) */
+function generateCertId() {
+  const S = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  return Array.from({length:8}, ()=>S.charAt(Math.floor(Math.random()*S.length))).join('');
+}
+let uniqueCertId = '';
+
+
+/* --- Helpers --- */
+function simpleShuffle(n){
+  const arr = Array.from({length:n},(_,i)=>i);
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+
+/* render question */
+function renderQuestion(idx){
+  const qi = order[idx];
+  const Q = questions[qi];
+  const container = document.getElementById('quizArea');
+  container.innerHTML = '';
+  const card = document.createElement('article');
+  card.className = 'question-card';
+  card.innerHTML = `
+    <div class="q-head">
+      <div class="lock" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" fill="rgba(0,0,0,0.12)"/><path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="${getComputedStyle(document.documentElement).getPropertyValue('--gold')||'#c9a83a'}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div style="flex:1">
+        <div class="q-num">Pregunta ${idx+1} / ${questions.length}</div>
+        <div class="q-text">${Q.q}</div>
+      </div>
+    </div>
+    <div class="options" role="group" aria-label="Opciones">
+      <button class="option" data-val="true" aria-pressed="false">Verdadero</button>
+      <button class="option" data-val="false" aria-pressed="false">Falso</button>
+    </div>
+  `;
+  container.appendChild(card);
+
+  // handlers
+  card.querySelectorAll('.option').forEach(opt=>{
+    opt.addEventListener('click', ()=> handleAnswer(opt, idx));
+  });
+
+  // update progress
+  document.getElementById('progressFill').style.width = `${Math.round(((idx+1) / questions.length)*100)}%`;
+  document.getElementById('progressText').textContent = `${idx+1} / ${questions.length}`;
+  // focus first option for accessibility
+  const firstOpt = card.querySelector('.option');
+  if(firstOpt) firstOpt.focus();
+}
+
+/* handle answer */
+function handleAnswer(btn, idx){
+  const val = btn.getAttribute('data-val') === 'true';
+  answers[idx] = val;
+  // immediate visual feedback
+  const correct = (val === questions[order[idx]].a);
+  btn.classList.add(correct? 'correct':'incorrect');
+  // short delay then next
+  setTimeout(()=>{
+    if(current < questions.length - 1){
+      current++;
+      renderQuestion(current);
+    } else {
+      finishExam();
+    }
+  }, 280);
+}
+
+/* finish and show review (only after exam ends) */
+function finishExam(){
+  // compute
+  let correctCount = 0;
+  for(let i=0;i<order.length;i++){
+    const qi = order[i];
+    if(answers[i] === questions[qi].a) correctCount++;
+  }
+  const score = Math.round((correctCount / questions.length) * 100);
+  passed = score >= 80;
+  document.getElementById('finalScore').textContent = score + '%';
+  document.getElementById('statusText').textContent = passed ? 'APROBADO' : 'COMPLETADO';
+  document.getElementById('quizArea').style.display = 'none'; // hide quiz
+  document.getElementById('resultsArea').style.display = 'block';
+
+  // Generate unique ID on finish (only once)
+  if(!uniqueCertId) uniqueCertId = generateCertId();
+
+  // Build review list: show both correct and incorrect but grouped (incorrect first)
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+
+  // Helper to add item (now using explanation_simple as it's the extended text)
+  function addReviewItem(i, correctFlag){
+    const qi = order[i];
+    const q = questions[qi];
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    // Replace '\n' with <br> and wrap "Enseñanza:" in <strong>
+    const explanationHtml = q.explanation_simple.replace(/Enseñanza:/g, '<strong>Enseñanza:</strong>').replace(/\n/g, '<br>');
+
+    item.innerHTML = `
+      <div class="review-top">
+        <div style="max-width:70%"><div class="review-title">${i+1}. ${q.q}</div></div>
+        <div class="review-actions">
+          <div style="font-weight:900;color:${correctFlag? '#16a34a':'#ef4444'}">${correctFlag? 'Correcto':'Incorrecto'}</div>
+          <button class="study-btn" data-qi="${qi}" aria-expanded="false">Toca aquí para estudiar sobre este tema</button>
+        </div>
+      </div>
+      <div class="explanation" id="exp-${qi}">${explanationHtml}</div>
+    `;
+    reviewList.appendChild(item);
+
+    // attach toggle
+    const btn = item.querySelector('.study-btn');
+    const exp = item.querySelector('.explanation');
+    btn.addEventListener('click', ()=>{
+      const isOpen = exp.style.display === 'block';
+      exp.style.display = isOpen? 'none':'block';
+      btn.setAttribute('aria-expanded', !isOpen);
+      // smooth scroll into view for mobile
+      setTimeout(()=>{ item.scrollIntoView({behavior:'smooth', block:'center'}); }, 120);
+    });
+  }
+
+  // First add incorrect ones so user sees what failed (then correct)
+  const incorrect = [], correct = [];
+  for(let i=0;i<order.length;i++){
+    const qi = order[i];
+    const ok = answers[i] === questions[qi].a;
+    if(!ok) incorrect.push(i); else correct.push(i);
+  }
+  incorrect.forEach(i => addReviewItem(i, false));
+  correct.forEach(i => addReviewItem(i, true));
+
+  // focus top of review
+  reviewList.scrollTop = 0;
+}
+
+/* start exam */
+document.getElementById('startButton').addEventListener('click', ()=>{
+  const name = document.getElementById('userName').value.trim();
+  if(!name || name.length<2){ alert('Introduce tu nombre (mínimo 2 caracteres).'); return; }
+  userName = name;
+  // prepare order and state
+  order = simpleShuffle(questions.length);
+  answers = new Array(questions.length).fill(null);
+  current = 0;
+  uniqueCertId = ''; // Reset ID on new attempt
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('resultsArea').style.display = 'none';
+  renderQuestion(current);
+});
+
+/* retry */
+document.getElementById('retryBtn').addEventListener('click', ()=>{
+  // reset
+  order = simpleShuffle(questions.length);
+  answers = new Array(questions.length).fill(null);
+  current = 0;
+  uniqueCertId = ''; // Reset ID on new attempt
+  document.getElementById('resultsArea').style.display = 'none';
+  renderQuestion(current);
+});
+
+/* Certificate (new design with texture and institutional text) */
+const certModal = document.getElementById('certificateModal');
+const certCanvas = document.getElementById('certCanvas');
+const ctx = certCanvas.getContext('2d');
+
+function renderCertificate(){
+  // Dimensions
+  const w=1200,h=850;
+  certCanvas.width=w; certCanvas.height=h;
+  
+  // 1. Background (Light color with subtle texture-like pattern)
+  ctx.fillStyle='#f9f9f9'; ctx.fillRect(0,0,w,h);
+  // Add a subtle diagonal texture (optional, basic pattern)
+  ctx.fillStyle='rgba(0,0,0,0.02)';
+  for(let i=0;i<w;i+=20){ ctx.fillRect(i,0,1,h); ctx.fillRect(i,0,1,h); ctx.fillRect(0,i,w,1); }
+
+
+  // 2. Double Golden Frame
+  const frameInner = 40;
+  const frameOuter = 20;
+  ctx.strokeStyle='#c9a83a'; ctx.lineWidth=6; ctx.strokeRect(frameOuter,frameOuter,w-2*frameOuter,h-2*frameOuter);
+  ctx.strokeStyle='rgba(201,168,58,0.5)'; ctx.lineWidth=1; ctx.strokeRect(frameInner,frameInner,w-2*frameInner,h-2*frameInner);
+
+
+  // 3. Institutional Title (Tema 15)
+  ctx.font='700 32px Merriweather, serif'; ctx.textAlign='center'; ctx.fillStyle='#0b0a12';
+  ctx.fillText('CERTIFICADO DE APROBACIÓN', w/2, 100);
+  
+  // 4. Calculate Score and Status
+  let correctCount=0; for(let i=0;i<order.length;i++){ if(answers[i]===questions[order[i]].a) correctCount++; }
+  const score=Math.round((correctCount/questions.length)*100);
+  const statusText = score >= 80 ? 'APROBADO' : 'DESAPROBADO'; 
+
+  // 5. Institutional Text Block
+  const yStart = 200;
+  ctx.font='22px Inter, sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#333';
+  ctx.fillText('La Academia ExagTraderAcademy certifica que', w/2, yStart);
+  
+  // Student Name
+  ctx.font='bold 44px Merriweather, serif'; ctx.fillStyle='#c9a83a';
+  ctx.fillText(userName, w/2, yStart + 60);
+
+  // Score description
+  ctx.font='22px Inter, sans-serif'; ctx.fillStyle='#333'; 
+  ctx.fillText('ha obtenido una evaluación de:', w/2, yStart + 120);
+
+  // Score Percentage
+  ctx.font='bold 60px Merriweather, serif'; ctx.fillStyle = score>=80? '#16a34a':'#ef4444'; 
+  ctx.fillText(score + '%', w/2, yStart + 200);
+
+  // Status (Aprobado/Desaprobado)
+  ctx.font='bold 24px Inter, sans-serif'; ctx.fillStyle = score>=80? '#16a34a':'#ef4444'; 
+  ctx.fillText(statusText, w/2, yStart + 240);
+  
+  // Detailed text about the content (Tema 15 - Qué es un gráfico?)
+  ctx.font='16px Inter, sans-serif'; ctx.fillStyle='#333';
+  ctx.fillText('Demostrando dominio de Qué es un gráfico, incluyendo sus tipos (velas, barras, línea),', w/2, yStart + 350);
+  ctx.fillText('temporalidades, componentes (OHLC) y su uso para el Análisis Técnico.', w/2, yStart + 375);
+
+
+  // 6. Signature Block
+  const signatureY = h - 200;
+  ctx.font='bold 22px Merriweather, serif'; ctx.fillStyle='#c9a83a';
+  ctx.fillText('ExagTraderAcademy', w/2, signatureY);
+  ctx.font='14px Inter, sans-serif'; ctx.fillStyle='#333'; 
+  ctx.fillText('Formación en Finanzas y Tecnología Blockchain', w/2, signatureY + 25);
+
+
+  // 7. Date and ID (footer)
+  const footerY = h - 70;
+  const dateStr = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+  const idStr = `ID: ${uniqueCertId}`;
+  
+  ctx.font='14px Inter, sans-serif'; ctx.fillStyle='#666'; 
+  ctx.textAlign='left'; ctx.fillText(`Fecha de Emisión: ${dateStr}`, frameInner + 10, footerY);
+  ctx.textAlign='right'; ctx.fillText(idStr, w - frameInner - 10, footerY);
+}
+
+document.getElementById('viewCertBtn').addEventListener('click', ()=>{
+  // ensure finished
+  if(document.getElementById('resultsArea').style.display === 'none') finishExam();
+  renderCertificate();
+  certModal.style.display='grid';
+});
+document.getElementById('closeCert').addEventListener('click', ()=> certModal.style.display='none');
+document.getElementById('downloadCert').addEventListener('click', ()=>{
+  const data = certCanvas.toDataURL('image/png');
+  const a = document.createElement('a'); a.href = data; a.download = `certificado-QUE-ES-UN-GRAFICO-${(userName||'certificado').replace(/\s+/g,'-')}-${uniqueCertId}.png`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+});
+
+/* accessibility */
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ certModal.style.display='none'; } });
+
+</script>
+</body>
+</html>
